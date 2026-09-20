@@ -13,6 +13,8 @@ pub struct Config {
     pub author_name: Option<String>,
     #[serde(default)]
     pub author_url: Option<String>,
+    #[serde(default)]
+    pub linkedin_url: Option<String>,
 }
 
 fn default_output_directory() -> PathBuf {

@@ -38,6 +38,7 @@ pub fn build_site(config: &Config) -> Result<(), io::Error> {
         &config.template_directory,
         config.author_name.as_deref(),
         config.author_url.as_deref(),
+        config.linkedin_url.as_deref(),
     )
     .map_err(|e| io::Error::new(e.kind(), format!("generating site: {e}")))?;
 

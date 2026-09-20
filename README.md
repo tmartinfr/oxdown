@@ -37,7 +37,8 @@ Create a `config.json` file:
   "output_directory": "./dist",
   "template_directory": "templates/default",
   "author_name": "John Doe",
-  "author_url": "https://example.com/author"
+  "author_url": "https://example.com/author",
+  "linkedin_url": "https://www.linkedin.com/in/johndoe"
 }
 ```
 
@@ -49,6 +50,7 @@ Create a `config.json` file:
 - `output_directory`: Where to generate the site (default: `"dist"`)
 - `author_name`: Author name to display at the bottom of articles (optional)
 - `author_url`: URL to link the author name to (optional, requires `author_name`)
+- `linkedin_url`: LinkedIn profile URL; when set, a LinkedIn icon is displayed next to the light/dark mode toggle
 
 ### Template Directory Structure
 

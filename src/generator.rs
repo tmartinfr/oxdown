@@ -26,6 +26,7 @@ pub fn generate_site(
     template_directory: &str,
     author_name: Option<&str>,
     author_url: Option<&str>,
+    linkedin_url: Option<&str>,
 ) -> Result<(), io::Error> {
     // Validate template directory exists
     let template_directory = Path::new(template_directory);
@@ -119,11 +120,18 @@ pub fn generate_site(
         .map_err(io::Error::other)?;
 
     // Generate index page
-    generate_index(articles, output_dir, &handlebars, author_name)?;
+    generate_index(articles, output_dir, &handlebars, author_name, linkedin_url)?;
 
     // Generate individual article pages
     for article in articles {
-        generate_article(article, output_dir, &handlebars, author_name, author_url)?;
+        generate_article(
+            article,
+            output_dir,
+            &handlebars,
+            author_name,
+            author_url,
+            linkedin_url,
+        )?;
     }
 
     Ok(())
@@ -134,6 +142,7 @@ fn generate_index(
     output_dir: &Path,
     handlebars: &Handlebars,
     author_name: Option<&str>,
+    linkedin_url: Option<&str>,
 ) -> Result<(), io::Error> {
     // Prepare article data for template
     let article_data: Vec<_> = articles
@@ -164,6 +173,7 @@ fn generate_index(
             &json!({
                 "title": author_name.unwrap_or("Articles"),
                 "content": index_content,
+                "linkedin_url": linkedin_url,
             }),
         )
         .map_err(io::Error::other)?;
@@ -178,6 +188,7 @@ fn generate_article(
     handlebars: &Handlebars,
     author_name: Option<&str>,
     author_url: Option<&str>,
+    linkedin_url: Option<&str>,
 ) -> Result<(), io::Error> {
     let article_dir = output_dir.join(article.url_path());
     fs::create_dir_all(&article_dir)?;
@@ -210,6 +221,7 @@ fn generate_article(
             &json!({
                 "title": &article.title,
                 "content": article_content,
+                "linkedin_url": linkedin_url,
             }),
         )
         .map_err(io::Error::other)?;
