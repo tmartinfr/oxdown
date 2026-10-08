@@ -62,8 +62,12 @@ templates/default/
 ├── index.hbs      (required: article list page template)
 ├── article.hbs    (required: individual article template)
 ├── css/           (required: directory for stylesheets)
-└── js/            (required: directory for JavaScript files)
+├── js/            (required: directory for JavaScript files)
+├── favicon.ico    (optional)
+└── favicon.svg    (optional, a favicon.png is also supported)
 ```
+
+Favicon files are optional: when present at the template root, they are copied to the root of the generated site. Reference them from `base.hbs` (e.g. `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`).
 
 Oxdown includes a `templates/default` directory with a ready-to-use template that you can reference in your config or copy and customize.
 

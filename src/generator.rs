@@ -108,6 +108,14 @@ pub fn generate_site(
     copy_dir_all(template_directory.join("css"), output_dir.join("css"))?;
     copy_dir_all(template_directory.join("js"), output_dir.join("js"))?;
 
+    // Copy optional favicon files
+    for file in ["favicon.ico", "favicon.svg", "favicon.png"] {
+        let src = template_directory.join(file);
+        if src.is_file() {
+            fs::copy(&src, output_dir.join(file))?;
+        }
+    }
+
     // Register templates
     handlebars
         .register_template_file("base", template_directory.join("base.hbs"))
