@@ -131,7 +131,7 @@ code {
 
 pre {
     background: var(--bg-code);
-    padding: 1.5rem;
+    padding: 1rem;
     border-radius: 8px;
     overflow-x: auto;
     margin-bottom: 1.5rem;
@@ -142,6 +142,10 @@ pre {
 pre code.hljs {
     background: transparent;
     padding: 0;
+}
+
+pre code {
+    font-size: 0.75em;
 }
 
 img {
