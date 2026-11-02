@@ -4,12 +4,15 @@ mod finder;
 mod generator;
 mod models;
 mod parser;
+mod server;
 mod watcher;
 
 use clap::Parser;
 use std::env;
+use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process;
+use std::thread;
 
 #[derive(Parser)]
 #[command(name = "oxdown")]
@@ -22,6 +25,14 @@ struct Cli {
     /// Keep running and rebuild the site when files change
     #[arg(short, long)]
     watch: bool,
+
+    /// Serve the generated site on http://127.0.0.1:<PORT>
+    #[arg(short, long)]
+    serve: bool,
+
+    /// Port used by --serve
+    #[arg(short, long, default_value_t = 8080)]
+    port: u16,
 }
 
 fn main() {
@@ -75,11 +86,31 @@ fn main() {
         }
     }
 
+    // shortcut: serves the startup output_directory, a config reload pointing elsewhere needs a restart
+    let server = if cli.serve {
+        let listener = match TcpListener::bind(("127.0.0.1", cli.port)) {
+            Ok(listener) => listener,
+            Err(e) => {
+                eprintln!("Error binding port {}: {e}", cli.port);
+                process::exit(1);
+            }
+        };
+        println!("Serving on http://127.0.0.1:{}", cli.port);
+        let root = config.output_directory.clone();
+        Some(thread::spawn(move || server::serve(listener, root)))
+    } else {
+        None
+    };
+
     if cli.watch {
         println!();
         if let Err(e) = watcher::watch(&config_path, config) {
             eprintln!("Error watching for changes: {e}");
             process::exit(1);
         }
+    }
+
+    if let Some(server) = server {
+        let _ = server.join();
     }
 }

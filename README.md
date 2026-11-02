@@ -139,7 +139,14 @@ restart is needed). Build errors are reported without stopping the watcher.
 oxdown config.json --watch
 ```
 
-Run it alongside `just serve` in another terminal to preview the site while writing.
+### Serve mode
+
+With `--serve`, oxdown serves the generated site on `http://127.0.0.1:8080`
+(change the port with `--port`). Combine it with `--watch` to preview the site while writing:
+
+```bash
+oxdown config.json --watch --serve
+```
 
 ## Development
 

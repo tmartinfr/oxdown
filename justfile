@@ -29,11 +29,6 @@ check: lint build
 clean:
     cargo clean
 
-# Install miniserve
-install-miniserve:
-    cargo install miniserve
-
-# Serve the generated site with miniserve
-serve OUTPUT="dist":
-    @which miniserve > /dev/null || (echo "miniserve not found. Run: just install-miniserve" && exit 1)
-    miniserve --index index.html {{OUTPUT}}
+# Serve the generated site, rebuilding it when files change
+serve OXDOWN_CONFIG="":
+    cargo run -- --watch --serve {{OXDOWN_CONFIG}}
