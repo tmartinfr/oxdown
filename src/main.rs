@@ -15,7 +15,7 @@ use std::process;
 #[command(name = "oxdown")]
 #[command(about = "Opinionated static site generator for markdown articles", long_about = None)]
 struct Cli {
-    /// Path to config file (or set OXDOWN_CONFIG environment variable)
+    /// Path to config file (or set OXDOWN_CONFIG environment variable, defaults to $HOME/.config/oxdown.json)
     #[arg(value_name = "CONFIG")]
     config: Option<PathBuf>,
 
@@ -27,17 +27,22 @@ struct Cli {
 fn main() {
     let cli = Cli::parse();
 
-    // Determine config file path from CLI arg or environment variable
+    // Determine config file path from CLI arg, environment variable or default location
     let config_path = cli
         .config
-        .or_else(|| env::var("OXDOWN_CONFIG").ok().map(PathBuf::from));
+        .or_else(|| env::var("OXDOWN_CONFIG").ok().map(PathBuf::from))
+        .or_else(|| {
+            env::var("HOME")
+                .ok()
+                .map(|home| PathBuf::from(home).join(".config/oxdown.json"))
+        });
 
     let config_path = match config_path {
         Some(path) => path,
         None => {
             eprintln!("Error: No config file specified.");
             eprintln!(
-                "Provide a config file as the first argument or set OXDOWN_CONFIG environment variable."
+                "Provide a config file as the first argument, set OXDOWN_CONFIG environment variable or set HOME to use $HOME/.config/oxdown.json."
             );
             eprintln!("\nUsage: oxdown <CONFIG>");
             eprintln!("   or: OXDOWN_CONFIG=config.json oxdown");

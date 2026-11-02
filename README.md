@@ -27,7 +27,7 @@ cargo install --path .
 
 ## Configuration
 
-Oxdown requires a configuration file in JSON format. You can specify it either as a command-line argument or via the `OXDOWN_CONFIG` environment variable.
+Oxdown requires a configuration file in JSON format. You can specify it either as a command-line argument or via the `OXDOWN_CONFIG` environment variable. Otherwise, `$HOME/.config/oxdown.json` is used.
 
 Create a `config.json` file:
 
@@ -120,6 +120,12 @@ Or using the environment variable:
 
 ```bash
 export OXDOWN_CONFIG=config.json
+oxdown
+```
+
+Or with the config in `$HOME/.config/oxdown.json`:
+
+```bash
 oxdown
 ```
 
