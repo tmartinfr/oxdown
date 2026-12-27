@@ -131,9 +131,11 @@ pub fn generate_site(
     generate_index(articles, output_dir, &handlebars, author_name, linkedin_url)?;
 
     // Generate individual article pages
-    for article in articles {
+    for (index, article) in articles.iter().enumerate() {
         generate_article(
             article,
+            articles.get(index + 1),
+            index.checked_sub(1).and_then(|index| articles.get(index)),
             output_dir,
             &handlebars,
             author_name,
@@ -192,6 +194,8 @@ fn generate_index(
 
 fn generate_article(
     article: &Article,
+    previous_article: Option<&Article>,
+    next_article: Option<&Article>,
     output_dir: &Path,
     handlebars: &Handlebars,
     author_name: Option<&str>,
@@ -218,6 +222,14 @@ fn generate_article(
                 "comment_url": &article.comment_url,
                 "author_name": author_name,
                 "author_url": author_url,
+                "previous_article": previous_article.map(|article| json!({
+                    "title": &article.title,
+                    "url": format!("/{}/", article.url_path()),
+                })),
+                "next_article": next_article.map(|article| json!({
+                    "title": &article.title,
+                    "url": format!("/{}/", article.url_path()),
+                })),
             }),
         )
         .map_err(io::Error::other)?;
@@ -236,4 +248,67 @@ fn generate_article(
 
     fs::write(article_dir.join("index.html"), html)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::NaiveDate;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn article_navigation_follows_chronological_order() {
+        let articles: Vec<_> = (1..=3)
+            .rev()
+            .map(|day| {
+                Article::new(
+                    NaiveDate::from_ymd_opt(2024, 1, day).unwrap(),
+                    format!("article-{day}"),
+                    format!("Article {day}"),
+                    format!("<h1>Article {day}</h1>"),
+                    Vec::new(),
+                    None,
+                )
+            })
+            .collect();
+        let suffix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let output_dir =
+            std::env::temp_dir().join(format!("oxdown-navigation-{}-{suffix}", std::process::id()));
+        let template_dir = format!("{}/templates/default", env!("CARGO_MANIFEST_DIR"));
+
+        generate_site(&articles, &output_dir, &template_dir, None, None, None).unwrap();
+
+        let html: Vec<_> = articles
+            .iter()
+            .map(|article| {
+                fs::read_to_string(output_dir.join(article.url_path()).join("index.html")).unwrap()
+            })
+            .collect();
+        assert!(html[0].contains(
+            "href=\"/2024-01-02-article-2/\" rel=\"prev\">← Previous</a>"
+        ));
+        assert!(!html[0].contains("rel=\"next\""));
+        assert!(html[1].contains(
+            "href=\"/2024-01-01-article-1/\" rel=\"prev\">← Previous</a>"
+        ));
+        assert!(html[1].contains(
+            "href=\"/2024-01-03-article-3/\" rel=\"next\">→ Next</a>"
+        ));
+        assert!(html[1].contains("class=\"back-link\" href=\"/\">↑ Back to articles</a>"));
+        assert!(html[1].find("rel=\"prev\"").unwrap()
+            < html[1].find("class=\"back-link\"").unwrap());
+        assert!(html[1].find("class=\"back-link\"").unwrap()
+            < html[1].find("rel=\"next\"").unwrap());
+        assert!(html[1].find("class=\"article-navigation\"").unwrap()
+            < html[1].find("<article>").unwrap());
+        assert!(!html[2].contains("rel=\"prev\""));
+        assert!(html[2].contains(
+            "href=\"/2024-01-02-article-2/\" rel=\"next\">→ Next</a>"
+        ));
+
+        fs::remove_dir_all(output_dir).unwrap();
+    }
 }

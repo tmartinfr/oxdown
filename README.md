@@ -9,6 +9,7 @@ An opinionated static site generator for markdown articles.
 - Automatic static file copying (images, etc.)
 - Dark mode toggle with localStorage persistence
 - Optional comment/discussion links per article
+- Previous and next article links in chronological order
 - Configuration via JSON file
 - Minimal default design
 - Fast Rust implementation

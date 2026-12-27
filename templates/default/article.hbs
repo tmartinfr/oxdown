@@ -1,4 +1,12 @@
-<a href="/" class="back-link">← Back to articles</a>
+<nav class="article-navigation" aria-label="Article navigation">
+    {{#if previous_article}}
+    <a class="previous-article" href="{{previous_article.url}}" rel="prev">← Previous</a>
+    {{/if}}
+    <a class="back-link" href="/">↑ Back to articles</a>
+    {{#if next_article}}
+    <a class="next-article" href="{{next_article.url}}" rel="next">→ Next</a>
+    {{/if}}
+</nav>
 <article>
 {{{content}}}
 </article>

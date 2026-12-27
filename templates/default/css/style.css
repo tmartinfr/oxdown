@@ -197,23 +197,35 @@ hr {
     color: var(--link-color);
 }
 
-.back-link {
-    display: inline-block;
-    margin-bottom: 2rem;
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    transition: color 0.2s ease;
-}
-
-.back-link:hover {
-    color: var(--link-color);
-}
-
 .comment-link {
     margin-top: 3rem;
     padding-top: 2rem;
     border-top: 1px solid var(--border-color);
     text-align: center;
+}
+
+.article-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.article-navigation a {
+    font-size: 0.95rem;
+    border-bottom: none;
+}
+
+.back-link {
+    grid-column: 2;
+    text-align: center;
+}
+
+.next-article {
+    grid-column: 3;
+    text-align: right;
 }
 
 .comment-link a {
