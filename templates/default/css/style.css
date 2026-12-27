@@ -21,7 +21,7 @@
     --shadow: rgba(0, 0, 0, 0.3);
 }
 
-body.light-mode {
+html.light-mode {
     --bg-primary: #fafafa;
     --bg-secondary: #f1f3f5;
     --bg-code: #f6f8fa;
@@ -290,7 +290,15 @@ hr {
     user-select: none;
 }
 
-.dark-mode-toggle:hover {
+.light-mode-toggle::before {
+    content: "☀️";
+}
+
+html.light-mode .light-mode-toggle::before {
+    content: "🌙";
+}
+
+.light-mode-toggle:hover {
     opacity: 1;
     transform: scale(1.1);
 }

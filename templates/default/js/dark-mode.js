@@ -1,35 +1,24 @@
 const lightModeToggle = document.getElementById("lightModeToggle");
-const body = document.body;
+const root = document.documentElement;
 const highlightTheme = document.getElementById("highlight-theme");
 
-// Load saved preference or default to dark
-const savedTheme = localStorage.getItem("theme");
-if (savedTheme === "light") {
-  body.classList.add("light-mode");
-  lightModeToggle.textContent = "🌙";
-  if (highlightTheme) {
-    highlightTheme.href = "/css/github.min.css";
-  }
-} else {
-  body.classList.remove("light-mode");
-  lightModeToggle.textContent = "☀️";
-  if (highlightTheme) {
-    highlightTheme.href = "/css/github-dark.min.css";
-  }
-}
+lightModeToggle.setAttribute(
+  "aria-label",
+  root.classList.contains("light-mode") ? "Toggle dark mode" : "Toggle light mode",
+);
 
 // Toggle light mode
 lightModeToggle.addEventListener("click", () => {
-  body.classList.toggle("light-mode");
+  root.classList.toggle("light-mode");
 
-  if (body.classList.contains("light-mode")) {
-    lightModeToggle.textContent = "🌙";
+  if (root.classList.contains("light-mode")) {
+    lightModeToggle.setAttribute("aria-label", "Toggle dark mode");
     localStorage.setItem("theme", "light");
     if (highlightTheme) {
       highlightTheme.href = "/css/github.min.css";
     }
   } else {
-    lightModeToggle.textContent = "☀️";
+    lightModeToggle.setAttribute("aria-label", "Toggle light mode");
     localStorage.setItem("theme", "dark");
     if (highlightTheme) {
       highlightTheme.href = "/css/github-dark.min.css";
